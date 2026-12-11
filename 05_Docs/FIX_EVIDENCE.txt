@@ -1,0 +1,40 @@
+Detection-logic fix: host build evidence (11 Dec 2026)
+pv_model.h and both parameter sets are UNCHANGED. diagram.json layout is UNCHANGED.
+Harness: /tmp/harness.cpp compiles the real pv_model.h and mirrors sketch.ino's
+emulateAndMeasure + updateTwin line for line (same EMA filters, same INA219-like noise).
+
+Voc(G=500,T=30) = 20.31 V   0.90*Voc = 18.28 V
+
+CLEAN PANEL, G=500 W/m2, T=30 C, dust=0, shade=0  -- LOAD knob swept
+pot   R[ohm]    V[V]   I[A]    P[W]   p_exp[W]  dev_new  valid  fault | dev_OLD  fault_OLD
+ 300     3.55    2.24  0.632    1.41     1.38    -2.13%   1    0   |   -2.13%   0
+ 640    32.75   17.07  0.522    8.92     8.93    +0.20%   1    0   |   +0.20%   0
+ 900   179.06   20.03  0.112    2.25     2.04    +0.00%   0    0   |  -10.29%   0
+1023   400.00   20.22  0.051    1.02     0.71    +0.00%   0    0   |  -45.19%   0
+
+FULL KNOB RANGE with the new gate (steady state, 80 samples each):
+  max |dev| inside the validity window over the whole knob range: 2.27% (pot 144)
+
+DUST (pot 640) and SHADING (pot 640), same G and T:
+  dust=0.10  V=16.21  P= 8.04  dev= +9.65%  valid=1  fault=0
+    ALARM,soiling_or_shading_detected
+  dust=0.30  V=13.69  P= 5.74  dev=+27.42%  valid=1  fault=1
+    ALARM,soiling_or_shading_detected
+  dust=0.50  V=10.63  P= 3.46  dev=+44.86%  valid=1  fault=1
+    ALARM,soiling_or_shading_detected
+  dust=0.70  V= 7.49  P= 1.72  dev=+61.82%  valid=1  fault=1
+    ALARM,soiling_or_shading_detected
+  dust=0.90  V= 4.35  P= 0.58  dev=+78.23%  valid=1  fault=1
+    ALARM,soiling_or_shading_detected
+  shade=1   V= 8.32  P= 2.12  dev=+57.39%  valid=1  fault=1
+  dust=0.60 at the far end of the LOAD knob: V=18.98 P= 0.90 dev= +0.00% valid=0 fault=0
+
+Live Wokwi serial BEFORE the fix, for comparison (same G=500, T=30, clean panel):
+  pot_load 640  -> DATA,...,17.10,0.522,8.93,500,30.0,8.93,8.96,-0.2,0.997,0
+  pot_load 900  -> DATA,...,18.42,0.343,6.32,500,30.0,7.93,8.96,20.3,0.934,0
+  pot_load 1023 -> DATA,...,19.63,0.158,3.11,500,30.0,4.32,8.96,28.1,0.766,0
+  pot_load 300  -> ALARM,soiling_or_shading_detected / dev 31.7%, fault=1
+
+NOTE: the live Wokwi project could not be re-flashed from here (the editor needs
+Mohamed's Wokwi sign-in). Paste 01_Wokwi_Project/sketch.ino into the live project
+to reproduce these numbers on wokwi.com.

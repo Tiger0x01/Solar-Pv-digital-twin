@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Build output from the report scripts and the Wokwi CLI
+build/
+*.bin
+*.elf
+*.map
+wokwi-cli.toml
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local data and secrets
+.env
+*.log
+~$*
